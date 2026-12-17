@@ -423,26 +423,20 @@ html:not(.js) .rv{opacity:1;translate:0}
 
 noscript+*{}
 @media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;animation-delay:0s!important}
-  .band-track{animation:none}
-  .js .ln>span,.js .h-sub,.js .h-cta,.js .h-pic{translate:0;opacity:1}
-  .statement .w{opacity:1;animation:none}
-  .sec,.contact,.progress,.hp-bar::after{animation:none!important}
-  .rise-line{clip-path:none;animation:none}
-  .intro{display:none}
+  .band-track{animation-duration:60s}
+  .morph,.blob,.halo{animation-duration:20s}
 }
 @media print{.nav,.progress,.intro,.sheet{display:none}}
 
 /* ARTEFACTS: scroll plays the reel */
 .run{position:relative}
 .run>i{display:none}
-@media (min-width:901px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
+@media (min-width:901px) and (min-height:700px){
   .run{height:430vh}
   .run .viewer{position:sticky;top:88px}
   .run>i{display:block;position:absolute;left:0;width:1px;height:20%;top:calc(var(--k) * 20%);pointer-events:none}
 }
-@media (max-width:900px) and (min-height:620px) and (prefers-reduced-motion:no-preference){
+@media (max-width:900px) and (min-height:620px){
   .run{height:400vh}
   .run .viewer{position:sticky;top:84px;gap:.8rem}
   .run>i{display:block;position:absolute;left:0;width:1px;height:20%;top:calc(var(--k) * 20%);pointer-events:none}
@@ -475,7 +469,7 @@ html.js .in-v .wd>i,html.js .wd.in>i{translate:0;rotate:0deg}
 .rv{opacity:0;translate:0 30px;transition:opacity .9s var(--out),translate .9s var(--out)}
 .rv.in{opacity:1;translate:0 0}
 @supports (animation-timeline:view()){
-  @media (prefers-reduced-motion:no-preference){
+  @media all{
     .hero .h-copy{animation:heroOut linear both;animation-timeline:view();animation-range:exit 0% exit 80%}
     .hero .h-pic{animation:picOut linear both;animation-timeline:view();animation-range:exit 0% exit 90%}
     .edu>div,.gap,.rise li,.row,.ct-rows a,.f-col,.pn-body li{animation:rowIn linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
@@ -488,10 +482,6 @@ html.js .in-v .wd>i,html.js .wd.in>i{translate:0;rotate:0deg}
 @keyframes rowIn{from{opacity:0;translate:0 34px}to{opacity:1;translate:0 0}}
 @keyframes markIn{from{translate:0 40%;opacity:.2}to{translate:0 0;opacity:1}}
 html.js:not(.pan) .rv{will-change:auto}
-@media (prefers-reduced-motion:reduce){
-  html.js .wd>i{translate:0;rotate:0deg}
-  .rv{opacity:1;translate:0}
-  .stage{transform:none}
 }
 
 /* ============ MOBILE: a dedicated layout ============ */
@@ -570,7 +560,7 @@ html.js:not(.pan) .rv{will-change:auto}
   .rv{translate:0 20px}
 }
 @keyframes secInM{from{opacity:.0;translate:0 26px}to{opacity:1;translate:0 0}}
-@media (max-width:760px) and (prefers-reduced-motion:reduce){.sec{animation:none}}
+
 @media (max-width:760px){
   .h-pic{width:min(66%,250px)}
   .h-title{font-size:clamp(1.95rem,9.6vw,2.6rem)}
@@ -925,7 +915,7 @@ html.js:not(.pan) .rv{will-change:auto}
   const root = document.documentElement;
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = false; /* motion always on: the OS reduce-motion flag only softens infinite loops in CSS */
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* THEME: circular view-transition reveal */
@@ -970,7 +960,7 @@ html.js:not(.pan) .rv{will-change:auto}
 
   /* EXPERIENCE: pinned horizontal pan driven by scroll progress, works in every browser */
   const hpan = $('#experience');
-  const mq = matchMedia('(min-height:480px) and (prefers-reduced-motion:no-preference)');
+  const mq = matchMedia('(min-height:480px)');
   let tick = false;
   const upd = () => {
     tick = false;
@@ -1141,7 +1131,7 @@ html.js:not(.pan) .rv{will-change:auto}
 
 /* extra motion: heading word reveals, hero parallax, stage tilt, mobile carousel progress */
 (() => {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = false; /* motion always on: the OS reduce-motion flag only softens infinite loops in CSS */
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const heads = [...document.querySelectorAll('h2:not(.sr)')];
   if (!reduced) {
