@@ -496,10 +496,10 @@ html.js:not(.pan) .rv{will-change:auto}
 
 /* ============ MOBILE: a dedicated layout ============ */
 @media (max-width:900px){
-  .hp-bar{display:block;position:relative;left:auto;right:auto;bottom:auto;margin:0 var(--gap) 0;height:3px}
-  .hp-bar::after{transform:scaleX(var(--pp,.1))}
-  .hp-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;gap:.9rem;padding:0 var(--gap) 1.6rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .hp-track::-webkit-scrollbar{display:none}
+  html:not(.pan) .hp-bar{display:block;position:relative;left:auto;right:auto;bottom:auto;margin:0 var(--gap) 0;height:3px}
+  html:not(.pan) .hp-bar::after{transform:scaleX(var(--pp,.1))}
+  html:not(.pan) .hp-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;gap:.9rem;padding:0 var(--gap) 1.6rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  html:not(.pan) .hp-track::-webkit-scrollbar{display:none}
   html:not(.pan) .pn{flex:0 0 88%;scroll-snap-align:center;display:block;border:1px solid var(--line);border-radius:var(--r);padding:1.5rem 1.3rem;background:var(--surface);min-width:0}
   html:not(.pan) .pn-intro{display:grid;align-content:center;background:var(--accent);color:var(--on-accent);border-color:var(--accent);padding-left:1.3rem}
   html:not(.pan) .pn-intro p{color:var(--on-accent)}
@@ -575,6 +575,42 @@ html.js:not(.pan) .rv{will-change:auto}
   .h-pic{width:min(66%,250px)}
   .h-title{font-size:clamp(1.95rem,9.6vw,2.6rem)}
   @keyframes zoomblur{from{scale:1.05;filter:blur(10px);opacity:0}to{scale:1;filter:blur(0);opacity:1}}
+}
+
+/* mobile: the experience pan is pinned too, and the hero is centred and larger */
+@media (max-width:900px){
+  html.pan .pn{padding:calc(58px + 1.4rem) var(--gap) 3rem;display:grid;align-content:center;gap:1rem}
+  html.pan .pn-intro{padding-left:var(--gap)}
+  html.pan .pn-job{grid-template-columns:minmax(0,1fr);gap:1rem}
+  html.pan .pn-pic{aspect-ratio:16/8;max-height:26dvh;border-radius:var(--r-s)}
+  html.pan .pn-pic img{width:100%;height:100%;object-fit:cover}
+  html.pan .pn-body li{font-size:.92rem;padding:.5rem 0 .5rem 1.6rem;line-height:1.35}
+  html.pan .pn-body li::before{top:1.05rem}
+  html.pan .pn-body h3{font-size:1.5rem;margin-bottom:.4rem}
+  html.pan .role{margin-bottom:.8rem;font-size:.95rem}
+  html.pan .pn-num{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1rem}
+  html.pan .pn-num img{width:84px;padding:.6rem}
+  html.pan .pn-num b{font-size:3.4rem}
+  html.pan .pn-job.rev .pn-num{order:0}
+  html.pan .hp-bar{left:var(--gap);right:var(--gap);bottom:1.4rem}
+}
+@media (max-width:760px){
+  .hero{min-height:0;padding-bottom:1.4rem;text-align:center}
+  .hero-grid{justify-items:center;gap:1.6rem}
+  .h-pic{width:min(86%,340px);margin:0 auto}
+  .h-pic figcaption{text-align:center}
+  .h-copy{display:grid;justify-items:center}
+  .h-title{font-size:clamp(2.2rem,11vw,3rem)}
+  .h-sub{margin:1rem auto 1.2rem;max-width:30ch;font-size:1.08rem}
+  .h-cta{width:100%;max-width:340px;margin:0 auto}
+  .band{margin-top:0}
+}
+@media (max-width:760px){
+  .h-pic{width:min(72%,290px)}
+  .hero-grid{gap:1.1rem}
+  .h-title{font-size:clamp(2rem,10vw,2.7rem)}
+  .h-sub{margin:.8rem auto 1rem;font-size:1.02rem}
+  .hero{padding-bottom:1rem}
 }
 </style>
 </head>
@@ -934,7 +970,7 @@ html.js:not(.pan) .rv{will-change:auto}
 
   /* EXPERIENCE: pinned horizontal pan driven by scroll progress, works in every browser */
   const hpan = $('#experience');
-  const mq = matchMedia('(min-width:901px) and (min-height:560px) and (prefers-reduced-motion:no-preference)');
+  const mq = matchMedia('(min-height:480px) and (prefers-reduced-motion:no-preference)');
   let tick = false;
   const upd = () => {
     tick = false;
