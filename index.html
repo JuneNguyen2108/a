@@ -9,7 +9,7 @@
 <script>
 (function(){var d=document.documentElement;d.classList.add('js');
 try{var t=localStorage.getItem('ak-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t}catch(e){d.dataset.theme='dark'}
-setTimeout(function(){d.classList.add('ready')},6500)})();
+setTimeout(function(){d.classList.add('ready');d.classList.remove('lock')},6500)})();
 </script>
 <style>
 /* Hallmark · shape: Typographic stack, nine different section layouts · genre: portfolio · theme: custom (by request) · job: hire · idea: "a business developer whose proof is shown, not claimed" · vibe: "bold, modern, moving, vermilion and ink"
@@ -176,10 +176,10 @@ h3{font-size:clamp(1.1rem,1.6vw,1.4rem);font-weight:600}
 @media(max-width:820px){.edu{grid-template-columns:minmax(0,1fr);gap:2rem}}
 
 /* EXPERIENCE: pinned horizontal pan */
-.hpan{height:300vh;position:relative}
-.hp-stick{position:sticky;top:0;height:100dvh;overflow:clip}
-.hp-track{display:flex;width:300%;height:100%}
-.pn{flex:none;width:calc(100% / 3);height:100%;padding:calc(var(--nav) + 3rem) var(--gap) 3.5rem;display:flex;align-items:center}
+.hpan{position:relative}
+.hp-stick{position:relative}
+.hp-track{display:block}
+.pn{padding:4rem var(--gap);display:flex;align-items:center}
 .pn-intro{padding-left:max(var(--gap),calc((100vw - 1320px)/2))}
 .pn-intro h2{font-size:clamp(2.4rem,7vw,6.5rem);font-weight:800;letter-spacing:-.05em;line-height:1;max-width:9ch;margin-bottom:1.5rem}
 .pn-intro p{font-size:clamp(1.1rem,1.6vw,1.4rem);color:var(--ink-2);max-width:28ch}
@@ -201,34 +201,24 @@ h3{font-size:clamp(1.1rem,1.6vw,1.4rem);font-weight:600}
 .pn-num img{width:min(260px,70%);background:var(--chip);border-radius:var(--r);padding:1.4rem}
 .pn-num p{font:500 1.3rem var(--body);margin:0;color:var(--ink-2)}
 .pn-num b{font-variant-numeric:tabular-nums;display:block;font:800 clamp(5rem,13vw,11rem)/.9 var(--display);letter-spacing:-.06em;color:var(--accent-text)}
-.hp-bar{position:absolute;left:var(--gap);right:var(--gap);bottom:2rem;height:3px;background:var(--line);overflow:hidden;border-radius:3px}
+.hp-bar{display:none;position:absolute;left:var(--gap);right:var(--gap);bottom:2rem;height:3px;background:var(--line);overflow:hidden;border-radius:3px}
 .hp-bar::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
-@supports (animation-timeline:view()){
-  .hpan{view-timeline:--hp block}
-  .hp-track{animation:pan linear both;animation-timeline:--hp;animation-range:cover 0% cover 100%}
-  .hp-bar::after{animation:fill linear both;animation-timeline:--hp;animation-range:cover 0% cover 100%}
-}
-@keyframes pan{0%,25%{translate:0 0}75%,100%{translate:-66.6667% 0}}
-@keyframes fill{0%,25%{transform:scaleX(0)}75%,100%{transform:scaleX(1)}}
-@supports not (animation-timeline:view()){
-  .hpan{height:auto}
-  .hp-stick{position:static;height:auto}
-  .hp-track{width:auto;overflow-x:auto;scroll-snap-type:x mandatory}
-  .pn{width:88vw;scroll-snap-align:start;height:auto;min-height:80dvh}
-  .hp-bar{display:none}
-}
+/* pinned pan: the class .pan is set by app.js on wide screens, progress comes from --pp */
+html.pan .hpan{height:380vh}
+html.pan .hp-stick{position:sticky;top:0;height:100dvh;overflow:clip}
+html.pan .hp-track{display:flex;width:300%;height:100%;translate:calc(var(--pp,0) * -66.6667%) 0;will-change:translate}
+html.pan .pn{flex:none;width:calc(100% / 3);height:100%;padding:calc(var(--nav) + 3rem) var(--gap) 3.5rem}
+html.pan .pn-intro{padding-left:max(var(--gap),calc((100vw - 1320px)/2))}
+html.pan .hp-bar{display:block}
+html.pan .hp-bar::after{transform:scaleX(var(--pp,0))}
 @media(max-width:900px){
-  .hpan{height:auto}
-  .hp-stick{position:static;height:auto;overflow:visible}
-  .hp-track{display:block;width:auto;animation:none!important}
-  .hp-bar{display:none}
-  .pn{width:auto;height:auto;padding:3.5rem var(--gap)}
   .pn-job,.pn-job.rev{grid-template-columns:minmax(0,1fr);gap:2rem}
   .pn-job.rev .pn-num{order:-1}
   .pn-pic{max-height:none}
   .pn-intro h2{font-size:clamp(2.2rem,11vw,3.4rem)}
   .pn-num b{font-size:clamp(4rem,22vw,7rem)}
 }
+html.lock,html.lock body{overflow:hidden;touch-action:none}
 
 /* ARTEFACT VIEWER */
 .art{background:var(--bg)}
@@ -436,7 +426,7 @@ noscript+*{}
   .band-track{animation:none}
   .js .ln>span,.js .h-sub,.js .h-cta,.js .h-pic{translate:0;opacity:1}
   .statement .w{opacity:1;animation:none}
-  .sec,.contact,.progress,.hp-track,.hp-bar::after{animation:none!important}
+  .sec,.contact,.progress,.hp-bar::after{animation:none!important}
   .rise-line{clip-path:none;animation:none}
   .intro{display:none}
 }
@@ -808,12 +798,33 @@ noscript+*{}
     const who = 'Nguyen Anh Khoi'.split(' ').map(word).join('');
     el.innerHTML = tl + `<div class="nm"><p class="hi">${hi}</p><p class="who">${who}</p></div>`;
     document.body.appendChild(el);
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    scrollTo(0, 0);
+    root.classList.add('lock');
     setTimeout(() => {
       el.classList.add('out');
       root.classList.add('ready');
+      setTimeout(() => root.classList.remove('lock'), 900);
       setTimeout(() => el.remove(), (cols + rows) * 34 + 800);
     }, 3300);
   })();
+
+  /* EXPERIENCE: pinned horizontal pan driven by scroll progress, works in every browser */
+  const hpan = $('#experience');
+  const mq = matchMedia('(min-width:901px) and (min-height:560px) and (prefers-reduced-motion:no-preference)');
+  let tick = false;
+  const upd = () => {
+    tick = false;
+    if (!root.classList.contains('pan')) return;
+    const range = hpan.offsetHeight - innerHeight;
+    const p = range > 0 ? -hpan.getBoundingClientRect().top / range : 0;
+    hpan.style.setProperty('--pp', Math.min(1, Math.max(0, (p - 0.04) / 0.92)).toFixed(4));
+  };
+  const setPan = () => { root.classList.toggle('pan', mq.matches); upd(); };
+  mq.addEventListener('change', setPan);
+  setPan();
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+  addEventListener('resize', upd);
 
   /* NAV: sliding pill + active section */
   const nav = $('.links');
